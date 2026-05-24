@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DefenseMood AI — Dashboard</title>
+    <script>
+      (function () {
+        var k = "defensemood-theme";
+        var t = localStorage.getItem(k);
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <link rel="icon" href="/static/logo.svg" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar__left">
+        <img class="topbar__logo" src="/static/logo.svg" alt="" width="36" height="36" />
+        <div class="topbar__title">
+          <div class="topbar__name">DefenseMood AI</div>
+          <div class="topbar__sub">Dashboard · Мониторинг</div>
+        </div>
+      </div>
+      <button class="nav-toggle" type="button" aria-label="Меню" aria-expanded="false" id="navToggle">☰</button>
+      <nav class="topbar__nav" id="topbarNav">
+        <a class="navlink navlink--active" href="/dashboard">Dashboard</a>
+        <a class="navlink" href="/admin">Личный кабинет</a>
+        <div class="theme-toggle-wrap">
+          <span class="theme-toggle__label" id="themeLabel">Тёмная</span>
+          <button type="button" class="theme-toggle" id="themeToggle" aria-label="Переключить тему" aria-pressed="false">
+            <span class="theme-toggle__thumb" aria-hidden="true">🌙</span>
+          </button>
+        </div>
+        <button id="btnLogout" class="btn btn-ghost btn-sm" type="button">Выйти</button>
+      </nav>
+    </header>
+
+    <main class="container page-main">
+      <section class="hero">
+        <div>
+          <h1 class="h1">Мониторинг эмоционального состояния</h1>
+          <p class="lead">
+            Запустите сессию, включите камеру и получайте эмоции в реальном времени.
+            После остановки — график, проценты и вывод о необходимости поддержки.
+          </p>
+          <div class="hero__stats">
+            <span class="hero-stat"><span class="status-dot status-dot--live"></span> Real-time анализ</span>
+            <span class="hero-stat"><span class="status-dot"></span> ~2 кадра/сек</span>
+          </div>
+        </div>
+        <div class="hero__chips">
+          <span class="chip">FER2013</span>
+          <span class="chip">OpenCV</span>
+          <span class="chip">Face ID</span>
+          <span class="chip">Chart.js</span>
+        </div>
+      </section>
+
+      <section class="grid-2">
+        <!-- Camera panel -->
+        <div class="card card--highlight">
+          <div class="card__header">
+            <div class="card__header-text">
+              <div class="card__title">Камера в реальном времени</div>
+              <p class="card__subtitle">Эмоция и идентификация отображаются поверх видеопотока</p>
+            </div>
+            <div class="session-controls">
+              <button id="btnStart" class="btn btn-primary" type="button">
+                <span aria-hidden="true">▶</span> Старт сессии
+              </button>
+              <button id="btnStop" class="btn btn-ghost" type="button" disabled>
+                <span aria-hidden="true">⏹</span> Стоп
+              </button>
+            </div>
+          </div>
+
+          <div class="video-stage" id="videoStage" data-state="idle">
+            <div class="video-stage__inner">
+              <video id="video" autoplay playsinline muted></video>
+              <canvas id="overlay" class="overlay"></canvas>
+
+              <div class="video-stage__rec" aria-hidden="true">
+                <span class="video-stage__rec-dot"></span>
+                LIVE
+              </div>
+
+              <div class="video-stage__state" id="cameraStateOverlay" aria-live="polite">
+                <div class="video-stage__state-icon" id="cameraStateIcon">📷</div>
+                <p class="video-stage__state-title" id="cameraStateTitle">Камера не активна</p>
+                <p class="video-stage__state-desc" id="cameraStateDesc">
+                  Нажмите «Старт сессии», чтобы запустить видеопоток и анализ эмоций.
+                </p>
+              </div>
+
+              <div class="badge badge--emotion" id="emotionBadge">Ожидание…</div>
+              <div class="badge badge--right" id="soldierBadge">Солдат: —</div>
+            </div>
+          </div>
+
+          <div class="chart-card" style="margin-top: 0">
+            <div class="chart-card__title">Face ID · распознавание</div>
+            <div id="faceInfo" class="face-info-grid muted">
+              Запустите сессию, чтобы увидеть данные Face ID.
+            </div>
+            <div id="frameWarnings" class="muted small mt"></div>
+          </div>
+
+          <div class="card__footer">
+            <div class="stats-grid">
+              <div class="stat">
+                <div class="stat__label">Сессия</div>
+                <div id="sessionId" class="stat__value">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat__label">Режим эмоций</div>
+                <div id="emotionMode" class="stat__value">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat__label">Face ID</div>
+                <div id="faceIdMode" class="stat__value">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat__label">Частота</div>
+                <div class="stat__value">~2 к/с</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analytics panel -->
+        <div class="card">
+          <div class="card__header">
+            <div class="card__header-icon" aria-hidden="true">📈</div>
+            <div class="card__header-text">
+              <div class="card__title">Панель аналитики</div>
+              <p class="card__subtitle">График эмоций по времени и процентное соотношение</p>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card__title">Эмоции по времени</div>
+            <canvas id="timelineChart" aria-label="График уверенности по времени"></canvas>
+            <div class="chart-empty" id="timelineEmpty">
+              <span class="chart-empty__icon" aria-hidden="true">📉</span>
+              <span>Данные появятся после запуска сессии</span>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card__title">Распределение эмоций</div>
+            <canvas id="pieChart" aria-label="Круговая диаграмма эмоций"></canvas>
+            <div class="chart-empty" id="pieEmpty">
+              <span class="chart-empty__icon" aria-hidden="true">🥧</span>
+              <span>Остановите сессию для итоговой статистики</span>
+            </div>
+          </div>
+
+          <div class="insight">
+            <div class="insight__title">Общий вывод</div>
+            <div id="conclusion" class="insight__text">Остановите сессию, чтобы получить вывод.</div>
+            <div class="insight__title mt">Рекомендации</div>
+            <ul id="recs" class="recs">
+              <li class="muted">—</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="/static/app.js"></script>
+    <script>window.DefenseMoodDashboard.init();</script>
+  </body>
+</html>

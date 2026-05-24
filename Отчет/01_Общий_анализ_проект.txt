@@ -1,0 +1,28 @@
+DefenseMood AI — краткий полный анализ (по коду)
+
+Назначение
+- Веб‑приложение: камера → эмоции → сохранение событий → аналитика, плюс админ‑панель "солдаты + Face ID".
+
+Основные компоненты
+- Backend: `backend/app/main.py` (FastAPI API + выдача страниц), `backend/app/auth.py` (cookie‑JWT), `backend/app/models.py` (SQLite модели).
+- Vision: `backend/app/vision/*`
+  - `emotion.py`: определение эмоций (best‑effort: HSEmotion → fer → TF .h5 → ONNX FER+ → fallback).
+  - `faceid.py`: FaceID (best‑effort: InsightFace → face_recognition → disabled).
+  - `video_pipeline.py`: realtime pipeline по кадрам (детект → трекинг → FaceID для новых треков → эмоции → отрисовка).
+  - `tracking.py`: простой трекер по IoU + сглаживание эмоций.
+  - `known_faces.py`: загрузка базы эмбеддингов `known_faces.json`.
+  - `utils.py`: base64→RGB, улучшение низкой освещенности, проверки качества кадра.
+
+Хранилища
+- SQLite: `defensemood.db` (users, soldiers, soldier_face_images, emotion_sessions, emotion_events).
+- Файлы:
+  - Фото лиц: `data/faces/*.jpg`
+  - `data/known_faces.json` (или путь из env `KNOWN_FACES_JSON`) — база эмбеддингов для realtime video pipeline.
+  - `data/models/emotion-ferplus-8.onnx` — скачивается при необходимости.
+
+Ключевые пользовательские сценарии (что будет в отдельных блок‑схемах)
+- Авторизация: регистрация/вход/выход (cookie‑JWT).
+- Админ‑панель: CRUD солдат.
+- FaceID: добавить фото (upload или capture) → посчитать эмбеддинг → сохранить в БД → авто‑экспорт `known_faces.json`.
+- Сессия эмоций: старт → регулярный анализ кадров → стоп → аналитика (проценты/вывод/рекомендации).
+- Realtime webcam demo: `backend/app/vision/run_webcam.py` (кадры из камеры → `VideoFacePipeline.process_frame_bgr` → показ окна).

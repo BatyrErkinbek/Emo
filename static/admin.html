@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DefenseMood AI — Личный кабинет</title>
+    <script>
+      (function () {
+        var k = "defensemood-theme";
+        var t = localStorage.getItem(k);
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <link rel="stylesheet" href="/static/cabinet.css" />
+    <link rel="icon" href="/static/logo.svg" />
+  </head>
+  <body class="cabinet-app">
+    <div class="cabinet-overlay" id="cabinetOverlay" aria-hidden="true"></div>
+
+    <aside class="cabinet-sidebar" id="cabinetSidebar" aria-label="Навигация">
+      <div class="cabinet-sidebar__brand">
+        <img class="cabinet-sidebar__logo" src="/static/logo.svg" alt="" width="36" height="36" />
+        <div>
+          <div class="cabinet-sidebar__title">DefenseMood AI</div>
+          <div class="cabinet-sidebar__sub">Личный кабинет</div>
+        </div>
+      </div>
+      <nav class="cabinet-nav">
+        <div class="cabinet-nav__label">Главное</div>
+        <a class="cabinet-nav__link is-active" href="#section-overview" data-section="overview">
+          <span class="cabinet-nav__icon" aria-hidden="true">📊</span> Обзор
+        </a>
+        <a class="cabinet-nav__link" href="#section-soldiers" data-section="soldiers">
+          <span class="cabinet-nav__icon" aria-hidden="true">👥</span> Подчинённые
+        </a>
+        <a class="cabinet-nav__link" href="#section-analytics" data-section="analytics">
+          <span class="cabinet-nav__icon" aria-hidden="true">🧠</span> Аналитика
+        </a>
+        <div class="cabinet-nav__label">Система</div>
+        <a class="cabinet-nav__link" href="/dashboard">
+          <span class="cabinet-nav__icon" aria-hidden="true">📹</span> Мониторинг
+        </a>
+        <button type="button" class="cabinet-nav__link" id="navLegacy" data-section="legacy">
+          <span class="cabinet-nav__icon" aria-hidden="true">⚙️</span> Управление базой
+        </button>
+      </nav>
+      <div class="cabinet-sidebar__footer">
+        <div class="theme-toggle-wrap" style="margin-bottom: 10px; justify-content: center">
+          <span class="theme-toggle__label" id="themeLabel">Тёмная</span>
+          <button type="button" class="theme-toggle" id="themeToggle" aria-label="Переключить тему">
+            <span class="theme-toggle__thumb" aria-hidden="true">🌙</span>
+          </button>
+        </div>
+        <button id="btnLogout" class="btn btn-ghost btn-sm" type="button" style="width: 100%">Выйти</button>
+      </div>
+    </aside>
+
+    <div class="cabinet-main">
+      <header class="cabinet-topbar">
+        <div class="row gap-sm">
+          <button type="button" class="cabinet-sidebar-toggle" id="cabinetSidebarToggle" aria-label="Меню">☰</button>
+          <div>
+            <div class="cabinet-topbar__title">Личный кабинет командира</div>
+            <div class="small muted" id="topbarDate"></div>
+          </div>
+        </div>
+        <div class="cabinet-topbar__actions">
+          <a href="/dashboard" class="btn btn-primary btn-sm">▶ Запустить мониторинг</a>
+        </div>
+      </header>
+
+      <div class="cabinet-content">
+        <!-- 1. Commander overview -->
+        <section class="cabinet-section" id="section-overview">
+          <div class="commander-hero">
+            <div class="commander-hero__main">
+              <div class="commander-hero__greeting">Добро пожаловать</div>
+              <h1 class="commander-hero__name" id="commanderName">—</h1>
+              <div class="commander-hero__meta">
+                <span id="commanderRank">🎖 Командир роты</span>
+                <span id="commanderUnit">🏛 —</span>
+                <span id="commanderLogin">👤 —</span>
+              </div>
+              <div class="commander-hero__summary" id="commanderSummary">Загрузка сводки…</div>
+            </div>
+            <div class="commander-kpis">
+              <div class="kpi-card kpi-card--accent">
+                <div class="kpi-card__icon" aria-hidden="true">👥</div>
+                <div class="kpi-card__value" id="kpiSoldiers">—</div>
+                <div class="kpi-card__label">Подчинённых</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-card__icon" aria-hidden="true">🪪</div>
+                <div class="kpi-card__value" id="kpiFaceId">—</div>
+                <div class="kpi-card__label">С Face ID</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-card__icon" aria-hidden="true">📋</div>
+                <div class="kpi-card__value" id="kpiSessions">—</div>
+                <div class="kpi-card__label">Сессий</div>
+              </div>
+              <div class="kpi-card kpi-card--ok">
+                <div class="kpi-card__icon" aria-hidden="true">✓</div>
+                <div class="kpi-card__value" id="kpiSystem">—</div>
+                <div class="kpi-card__label">Система</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Soldier picker -->
+        <section class="cabinet-section" id="section-soldiers">
+          <div class="cabinet-section__head">
+            <h2>Выбор подчинённого</h2>
+            <p>Найдите солдата по ФИО или выберите из списка для просмотра профиля и аналитики.</p>
+          </div>
+          <div class="card">
+            <div class="soldier-picker">
+              <div class="soldier-picker__search">
+                <span class="soldier-picker__search-icon" aria-hidden="true">🔍</span>
+                <input id="soldierSearchQuick" class="input" type="search" placeholder="Поиск по ФИО, подразделению…" autocomplete="off" />
+              </div>
+              <div class="soldier-grid" id="soldierGrid" role="listbox" aria-label="Список солдат"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Profile + Analytics -->
+        <section class="cabinet-section" id="section-analytics">
+          <div class="cabinet-section__head">
+            <h2>Эмоциональная аналитика</h2>
+            <p id="analyticsSubtitle">Выберите солдата для отображения профиля и показателей.</p>
+          </div>
+
+          <div id="profileEmpty" class="profile-empty">
+            <div class="profile-empty__icon" aria-hidden="true">👤</div>
+            <p>Выберите подчинённого из списка выше</p>
+          </div>
+
+          <div id="profilePanel" class="card" style="display: none">
+            <div class="card__body">
+              <div class="soldier-profile">
+                <aside class="soldier-profile__aside">
+                  <div class="soldier-profile__avatar-wrap">
+                    <img id="profileAvatar" class="soldier-profile__avatar" alt="" hidden />
+                    <div id="profileAvatarPh" class="soldier-profile__avatar-placeholder">
+                      <span aria-hidden="true">👤</span>
+                      <span class="small">Нет фото</span>
+                    </div>
+                    <div class="soldier-profile__status">
+                      <span class="status-badge status-badge--stable" id="profileStatusBadge">—</span>
+                    </div>
+                  </div>
+                  <div class="card soldier-profile__info">
+                    <div class="card__body" style="padding: 14px">
+                      <div class="info-row"><span>ФИО</span><strong id="profileName">—</strong></div>
+                      <div class="info-row"><span>ID</span><span id="profileId">—</span></div>
+                      <div class="info-row"><span>Подразделение</span><span id="profileUnit">—</span></div>
+                      <div class="info-row"><span>Возраст</span><span id="profileAge">—</span></div>
+                      <div class="info-row"><span>Последняя активность</span><span id="profileLastActive">—</span></div>
+                      <div class="info-row"><span>Сессий</span><span id="profileSessions">—</span></div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnOpenLegacyForSoldier">⚙️ Управление / Face ID</button>
+                </aside>
+
+                <div class="soldier-profile__analytics">
+                  <div class="analytics-grid">
+                    <div class="metric-ring metric-ring--stress">
+                      <div class="small muted">Уровень стресса</div>
+                      <div class="metric-ring__value" id="metricStress">—</div>
+                      <div class="metric-ring__label">индекс 0–100</div>
+                    </div>
+                    <div class="metric-ring metric-ring--anxiety">
+                      <div class="small muted">Тревожность</div>
+                      <div class="metric-ring__value" id="metricAnxiety">—</div>
+                      <div class="metric-ring__label">индекс 0–100</div>
+                    </div>
+                    <div class="metric-ring metric-ring--stability">
+                      <div class="small muted">Стабильность</div>
+                      <div class="metric-ring__value" id="metricStability">—</div>
+                      <div class="metric-ring__label">индекс 0–100</div>
+                    </div>
+                  </div>
+
+                  <div class="card card--highlight" style="margin-bottom: 16px; padding: 16px">
+                    <div class="row wrap gap-md" style="align-items: flex-start">
+                      <div class="grow">
+                        <div class="small muted">Текущее состояние</div>
+                        <div style="font-size: 1.5rem; font-weight: 800; margin-top: 4px" id="profileCurrentEmotion">—</div>
+                      </div>
+                      <div class="emotion-tags" id="profileEmotionTags"></div>
+                    </div>
+                  </div>
+
+                  <div class="analytics-charts">
+                    <div class="chart-card" style="margin: 0">
+                      <div class="chart-card__title">История эмоций</div>
+                      <canvas id="profileTimelineChart" height="180"></canvas>
+                    </div>
+                    <div class="chart-card" style="margin: 0">
+                      <div class="chart-card__title">Распределение</div>
+                      <canvas id="profilePieChart" height="180"></canvas>
+                    </div>
+                  </div>
+
+                  <div class="insight" style="margin: 0">
+                    <div class="insight__title">Вывод AI</div>
+                    <div class="insight__text" id="profileConclusion">—</div>
+                    <div class="insight__title mt">Рекомендации</div>
+                    <ul class="recs" id="profileRecs"><li class="muted">—</li></ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Legacy admin tools -->
+        <section class="cabinet-section" id="section-legacy">
+          <div class="legacy-panel" id="legacyPanel">
+            <button type="button" class="legacy-panel__toggle" id="legacyToggle" aria-expanded="false">
+              <span>⚙️ Управление базой · CRUD · Face ID · Экспорт</span>
+              <span class="legacy-panel__chevron" aria-hidden="true">▼</span>
+            </button>
+            <div class="legacy-panel__body">
+              <div class="grid-2 grid-2--equal">
+                <div class="card">
+                  <div class="card__header">
+                    <div class="card__header-icon" aria-hidden="true">👤</div>
+                    <div class="card__header-text">
+                      <div class="card__title">Добавление / редактирование</div>
+                      <p class="card__subtitle">Данные для Face ID и привязки сессий</p>
+                    </div>
+                  </div>
+                  <form id="soldierForm" class="card__body grid gap-md">
+                    <input type="hidden" id="soldierId" />
+                    <label class="field">
+                      <span class="field__label">ФИО</span>
+                      <input id="fullName" class="input" placeholder="Иванов Иван Иванович" required />
+                    </label>
+                    <div class="row gap-md wrap">
+                      <label class="field grow">
+                        <span class="field__label">Возраст</span>
+                        <input id="age" class="input" type="number" min="16" max="80" value="20" />
+                      </label>
+                      <label class="field grow">
+                        <span class="field__label">Рота / подразделение</span>
+                        <input id="unit" class="input" placeholder="1-я рота" />
+                      </label>
+                    </div>
+                    <label class="field">
+                      <span class="field__label">Заметки</span>
+                      <textarea id="notes" class="input" rows="3" placeholder="Особенности…"></textarea>
+                    </label>
+                    <div class="row gap-sm wrap">
+                      <button class="btn btn-primary" type="submit">Сохранить</button>
+                      <button class="btn btn-ghost" type="button" id="btnReset">Сброс</button>
+                    </div>
+                    <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+                  </form>
+                </div>
+
+                <div class="card card--highlight">
+                  <div class="card__header">
+                    <div class="card__header-icon" aria-hidden="true">🧠</div>
+                    <div class="card__header-text">
+                      <div class="card__title">Управление Face ID</div>
+                      <p class="card__subtitle">1–3 фото при хорошем освещении</p>
+                    </div>
+                  </div>
+                  <div class="face-toolbar">
+                    <input id="faceSoldierId" class="input input-sm" type="number" placeholder="ID солдата" min="1" />
+                    <button id="btnStartFaceCam" class="btn btn-ghost btn-sm" type="button">Камера</button>
+                    <button id="btnCaptureFace" class="btn btn-primary btn-sm" type="button" disabled>Снять</button>
+                    <button id="btnStopFaceCam" class="btn btn-ghost btn-sm" type="button" disabled>Стоп</button>
+                  </div>
+                  <p class="info-banner">
+                    InsightFace (ONNX) — основной движок Face ID. При отсутствии — режим «выкл.».
+                  </p>
+                  <div class="video-stage" id="faceVideoStage" data-state="idle">
+                    <div class="video-stage__inner">
+                      <video id="faceVideo" autoplay playsinline muted></video>
+                      <canvas id="faceOverlay" class="overlay"></canvas>
+                      <div class="video-stage__rec" aria-hidden="true"><span class="video-stage__rec-dot"></span>LIVE</div>
+                      <div class="video-stage__state" aria-live="polite">
+                        <div class="video-stage__state-icon">📷</div>
+                        <p class="video-stage__state-title">Камера выключена</p>
+                        <p class="video-stage__state-desc">Укажите ID и включите камеру.</p>
+                      </div>
+                      <div class="badge" id="faceHint">Камера выключена</div>
+                    </div>
+                  </div>
+                  <div class="table-shell">
+                    <table class="table" id="facesTable">
+                      <thead>
+                        <tr><th>ID</th><th>Soldier</th><th>Путь</th><th></th></tr>
+                      </thead>
+                      <tbody>
+                        <tr class="table-empty"><td colspan="4">Выберите солдата</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card mt-lg">
+                <div class="card__header">
+                  <div class="card__header-text grow">
+                    <div class="card__title">Таблица солдат</div>
+                    <p class="card__subtitle">Поиск и быстрые действия</p>
+                  </div>
+                  <div class="toolbar-filters">
+                    <input id="q" class="input input-sm" placeholder="Поиск ФИО…" />
+                    <input id="unitFilter" class="input input-sm" placeholder="Подразделение" />
+                    <button id="btnRefresh" class="btn btn-ghost btn-sm" type="button">Обновить</button>
+                  </div>
+                </div>
+                <div class="table-shell">
+                  <table class="table" id="soldiersTable">
+                    <thead>
+                      <tr>
+                        <th>ID</th><th>ФИО</th><th>Возраст</th><th>Подразделение</th><th>Создан</th><th></th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card mt-lg">
+                <div class="card__header">
+                  <div class="card__header-text grow">
+                    <div class="card__title">Экспорт known_faces.json</div>
+                    <p class="card__subtitle">Для видеопайплайна в реальном времени</p>
+                  </div>
+                  <button id="btnExportKnownFaces" class="btn btn-primary btn-sm" type="button">Экспортировать</button>
+                </div>
+                <div class="export-panel">
+                  <div class="export-status">
+                    <span class="muted">Статус:</span>
+                    <span class="export-status__value" id="knownFacesStatus">—</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="/static/app.js"></script>
+    <script>window.DefenseMoodAdmin.init();</script>
+  </body>
+</html>

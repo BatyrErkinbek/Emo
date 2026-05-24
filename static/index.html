@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="DefenseMood AI — платформа анализа эмоционального состояния военнослужащих" />
+    <title>DefenseMood AI — Вход</title>
+    <script>
+      (function () {
+        var k = "defensemood-theme";
+        var t = localStorage.getItem(k);
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <link rel="icon" href="/static/logo.svg" />
+  </head>
+  <body class="auth-bg">
+    <div class="auth-theme-bar">
+      <span class="theme-toggle__label" id="themeLabel">Тёмная</span>
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Переключить тему" aria-pressed="false">
+        <span class="theme-toggle__thumb" aria-hidden="true">🌙</span>
+      </button>
+    </div>
+    <div class="auth-layout">
+      <aside class="auth-hero" aria-label="О продукте">
+        <div class="auth-hero__content">
+          <img class="auth-hero__logo" src="/static/logo.svg" alt="" width="52" height="52" />
+          <h1 class="auth-hero__title">Мониторинг эмоционального состояния в реальном времени</h1>
+          <p class="auth-hero__desc">
+            DefenseMood AI помогает командирам объективно оценивать психоэмоциональное состояние
+            подчинённых с помощью камеры, Face ID и аналитики на базе искусственного интеллекта.
+          </p>
+          <ul class="auth-features">
+            <li class="auth-feature">
+              <span class="auth-feature__icon" aria-hidden="true">📊</span>
+              <span class="auth-feature__text">
+                <strong>Аналитика сессий</strong>
+                Графики, проценты эмоций и рекомендации по итогам мониторинга
+              </span>
+            </li>
+            <li class="auth-feature">
+              <span class="auth-feature__icon" aria-hidden="true">🎯</span>
+              <span class="auth-feature__text">
+                <strong>Личный кабинет</strong>
+                Аналитика подчинённых, профили и управление базой Face ID
+              </span>
+            </li>
+            <li class="auth-feature">
+              <span class="auth-feature__icon" aria-hidden="true">🔒</span>
+              <span class="auth-feature__text">
+                <strong>Безопасный доступ</strong>
+                Защищённая авторизация с JWT и HttpOnly cookie
+              </span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <div class="auth-shell">
+        <div class="card auth-card">
+          <div class="auth-card__header">
+            <div class="brand" style="margin-bottom: 20px">
+              <img class="brand__logo" src="/static/logo.svg" alt="" width="40" height="40" />
+              <div class="brand__text">
+                <div class="brand__name">DefenseMood AI</div>
+                <div class="brand__tag">Платформа для командиров</div>
+              </div>
+            </div>
+            <h2 class="h1" id="authTitle">Вход в систему</h2>
+            <p class="muted" id="authSubtitle">Доступ для командиров роты. Введите логин и пароль.</p>
+          </div>
+
+          <div class="grid gap-md">
+            <div id="registerFields" class="grid gap-md" style="display: none">
+              <label class="field">
+                <span class="field__label">ФИО командира</span>
+                <input id="commanderFullName" class="input" placeholder="Фамилия Имя Отчество" autocomplete="name" />
+              </label>
+              <label class="field">
+                <span class="field__label">Рота / подразделение</span>
+                <input id="company" class="input" placeholder="например: 1-я рота" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span class="field__label">Логин</span>
+              <input id="username" class="input" placeholder="commander_1" autocomplete="username" />
+            </label>
+
+            <label class="field">
+              <span class="field__label">Пароль</span>
+              <input id="password" class="input" type="password" placeholder="••••••••" autocomplete="current-password" />
+            </label>
+
+            <div class="row gap-sm wrap">
+              <button id="btnLogin" class="btn btn-primary" type="button">Войти</button>
+              <button id="btnRegister" class="btn btn-ghost" type="button">Зарегистрироваться</button>
+              <button id="btnBack" class="btn btn-ghost" type="button" style="display: none">Назад</button>
+            </div>
+
+            <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+          </div>
+
+          <div class="auth-card__footer">
+            <div class="auth-trust">
+              <span class="pill">FER2013 / ONNX</span>
+              <span class="pill">InsightFace</span>
+              <span class="pill">Real-time AI</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+    <script>window.DefenseMoodAuth.init();</script>
+  </body>
+</html>
